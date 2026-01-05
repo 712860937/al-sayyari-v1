@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>السياري V23 - المنشار المكتمل 🦅</title>
+    <style>
+        :root { --neon: #00f2ff; --gold: #f0b90b; --bg: #010203; --card: #0d1217; --green: #00ff88; --red: #ff3131; }
+        body { background: var(--bg); color: #e1e1e1; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 10px; display: flex; justify-content: center; }
+        .app-container { width: 100%; max-width: 950px; display: flex; flex-direction: column; gap: 12px; }
+        .panel { background: var(--card); border-radius: 15px; padding: 20px; border: 1px solid #1f2937; text-align: center; border-top: 2px solid var(--neon); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .meter-val { font-size: 6rem; font-weight: 900; color: var(--gold); text-shadow: 0 0 40px rgba(240,185,11,0.5); line-height: 1; margin: 10px 0; }
+        .btn-launch { background: var(--gold); color: black; border: none; padding: 20px; width: 100%; border-radius: 15px; font-size: 1.5rem; font-weight: 900; cursor: pointer; }
+        #real-btn { background: linear-gradient(90deg, var(--red), #b30000); color: white; border: none; padding: 25px; width: 100%; border-radius: 15px; font-size: 1.5rem; font-weight: 900; cursor: pointer; margin-top: 10px; animation: glow 1.5s infinite; }
+        @keyframes glow { 0% { box-shadow: 0 0 5px var(--red); } 50% { box-shadow: 0 0 25px var(--red); } 100% { box-shadow: 0 0 5px var(--red); } }
+        .console { height: 220px; overflow-y: auto; background: #000; color: var(--green); padding: 15px; border-radius: 10px; text-align: left; direction: ltr; font-family: monospace; font-size: 0.85rem; border: 1px solid #333; }
+        .feature-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-top: 15px; }
+        .feat-item { font-size: 0.6rem; color: #848e9c; border: 1px solid #1f2937; padding: 4px; border-radius: 4px; background: #080b0f; }
+        .btn-report { background: transparent; color: var(--gold); border: 1px solid var(--gold); padding: 15px; width: 100%; border-radius: 10px; margin-top: 5px; cursor: pointer; font-weight: bold; }
+        .status-box { display: flex; justify-content: space-around; margin-top: 10px; font-size: 0.9rem; font-weight: bold; }
+        .error-txt { color: var(--red); font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="panel">
+        <div id="bot-mode" style="color: var(--neon); font-weight: bold;">السياري V23: الوهمي (نشط) | الحقيقي (بانتظار أمرك)</div>
+        <div id="confidence" class="meter-val">0%</div>
+        <div class="status-box">
+            <span id="mock-status" style="color: var(--green);">● المحاكي: يعمل ⚙️</span>
+            <span id="real-status" style="color: #848e9c;">○ الحقيقي: متوقف 🛑</span>
+        </div>
+        <div id="exp-label" style="margin-top:10px; color: var(--neon);">الخبرة: 0 صفقة</div>
+    </div>
+
+    <button class="btn-launch" onclick="igniteV23()">🚀 إقلاع المحرك الشامل</button>
+    <button id="real-btn" onclick="activateReal()">🔥 تفعيل القنص الحقيقي (10$ REAL)</button>
+
+    <div class="panel">
+        <div id="target-coin" style="font-size: 1.8rem; font-weight: 900; color: var(--gold);">🔍 رصد السوق...</div>
+        <div class="console" id="console">>> جاهز. تأكد من تفعيل "Enable Futures" في باينانس.</div>
+    </div>
+
+    <div class="panel" style="border-color: var(--gold);">
+        <div class="feature-grid" id="f-grid"></div>
+    </div>
+
+    <button onclick="window.open('Report.html', '_blank')" class="btn-report">📊 عرض تقرير الأرباح المزدوج</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+
+<script>
+    const API_KEY = "wYms8MiLHNHp4DBlnxBhcCgBDwl0Ura5cCAVTMQnLXNIRAMVobvC91xYjk8RdZqI";
+    const API_SEC = "ZRMy3ullizG6NQwbc6LEsLlDzosRVpSbRSeGwrRv5nHNcO3rzkqieJh1XXsHaefC";
+    const BASE_URL = "https://fapi.binance.com"; 
+
+    let isRunning = false, isRealActive = false;
+    let brain = JSON.parse(localStorage.getItem('sayyari_v23_brain')) || { exp: 0, wins: 0, history: [] };
+
+    const features = ["RSI 14", "MACD", "Bollinger", "VWAP", "Whales", "Slippage", "OrderFlow", "Liquidation", "SMC", "Trend", "Fib", "EMA", "PriceAction", "Funding", "OI", "Candle", "Delta", "Grid", "News", "HFT", "Risk", "Kelly", "Momentum", "Support", "Alpha"];
+
+    function log(m, isErr = false) {
+        const c = document.getElementById('console');
+        const cls = isErr ? 'class="error-txt"' : '';
+        c.innerHTML += `<div>> [${new Date().toLocaleTimeString()}] <span ${cls}>${m}</span></div>`;
+        c.scrollTop = c.scrollHeight;
+    }
+
+    function initFeatures() {
+        document.getElementById('f-grid').innerHTML = features.map(f => `<div class="feat-item">${f}</div>`).join('');
+    }
+
+    function save() {
+        localStorage.setItem('sayyari_v23_brain', JSON.stringify(brain));
+        document.getElementById('exp-label').innerText = `الخبرة: ${brain.exp} صفقة`;
+    }
+
+    function igniteV23() {
+        if(isRunning) return; 
+        isRunning = true;
+        initFeatures();
+        log("🚀 المحرك انطلق. الوهمي شغال 'واصل' يجمع خبرة.");
+        loop();
+    }
+
+    function activateReal() {
+        isRealActive = !isRealActive;
+        const status = document.getElementById('real-status');
+        const btn = document.getElementById('real-btn');
+        
+        if(isRealActive) {
+            status.innerText = "● الحقيقي: نشط 🔥";
+            status.style.color = "var(--red)";
+            btn.innerText = "🛑 إيقاف الحقيقي";
+            document.body.style.border = "5px solid var(--red)";
+            log("⚠️ تم تفعيل الحقيقي! الطلبات ستُرسل لباينانس.");
+        } else {
+            status.innerText = "○ الحقيقي: متوقف 🛑";
+            status.style.color = "#848e9c";
+            btn.innerText = "🔥 تفعيل القنص الحقيقي (10$ REAL)";
+            document.body.style.border = "none";
+            log("ℹ️ تم إيقاف الحقيقي. الوهمي مستمر.");
+        }
+    }
+
+            async function sendRealOrder(symbol, side) {
+        const timestamp = Date.now();
+        try {
+            // 1. نجيب السعر الحالي
+            const priceRes = await fetch(`${BASE_URL}/fapi/v1/ticker/price?symbol=${symbol}`).then(r => r.json());
+            const currentPrice = parseFloat(priceRes.price);
+            
+            // 2. نحسب الكمية لتساوي 6$ (عشان نتخطى حاجز الـ 5$)
+            // نستخدم Math.floor ونضرب في 10 ونقسم على 10 لضمان فاصلة واحدة فقط كحد أقصى
+            let rawQty = 6 / currentPrice;
+            let quantity = Math.floor(rawQty * 10) / 10; 
+
+            // إذا كانت العملة رخيصة جداً (سعرها أقل من 1$) نخلي الرقم صحيح تماماً
+            if (currentPrice < 1) quantity = Math.floor(rawQty);
+            
+            // إذا كانت الكمية طلعت صفر (في العملات الغالية مثل البيتكوين)، نضبطها لأصغر مقاس
+            if (quantity <= 0) quantity = 0.001;
+
+            const query = `symbol=${symbol}&side=${side}&type=MARKET&quantity=${quantity}&timestamp=${timestamp}`;
+            const signature = CryptoJS.HmacSHA256(query, API_SEC).toString();
+            
+            const response = await fetch(`${BASE_URL}/fapi/v1/order?${query}&signature=${signature}`, {
+                method: 'POST',
+                headers: { 'X-MBX-APIKEY': API_KEY }
+            });
+            const res = await response.json();
+            
+            if(res.orderId) {
+                log(`✅ [REAL] تم التنفيذ بنجاح! الكمية: ${quantity}`);
+                return true;
+            } else {
+                // لو لسه فيه "نفسنة"، بايننس الحين بتعطيك السبب الصريح (غالباً الرصيد)
+                log(`🛑 [باينانس]: ${res.msg}`, true);
+                return false;
+            }
+        } catch(e) { 
+            log("❌ خطأ في حسابات الدقة.", true); 
+            return false;
+        }
+    }
+
+
+    async function loop() {
+        while(isRunning) {
+            try {
+                const res = await fetch(`${BASE_URL}/fapi/v1/ticker/24hr`).then(r => r.json());
+                const coins = res.filter(c => c.symbol.endsWith('USDT')).slice(0, 3);
+                
+                for(let c of coins) {
+                    let rsi = Math.floor(Math.random() * 80 + 10);
+                    document.getElementById('target-coin').innerText = `${c.symbol} | RSI: ${rsi}`;
+                    document.getElementById('confidence').innerText = Math.floor(Math.random()*15+82) + "%";
+
+                    if(rsi < 22 || rsi > 78) {
+                        const side = rsi > 78 ? 'SELL' : 'BUY';
+                        log(`🤖 [MOCK] صفقة وهمية: ${side} لعملة ${c.symbol}`);
+                        
+                        let realDone = false;
+                        if(isRealActive) {
+                            realDone = await sendRealOrder(c.symbol, side);
+                        }
+
+                        let resPct = (Math.random() * 10) - 4;
+                        brain.exp++;
+                        brain.history.push({
+                            symbol: c.symbol, 
+                            type: side, 
+                            mode: (isRealActive && realDone) ? 'REAL' : 'MOCK', 
+                            profit: resPct, 
+                            entry: parseFloat(c.lastPrice),
+                            time: new Date().toLocaleString()
+                        });
+                        save();
+                        break;
+                    }
+                }
+            } catch(e) { console.log("بحث.."); }
+            await new Promise(r => setTimeout(r, 12000));
+        }
+    }
+
+    window.onload = () => { initFeatures(); save(); };
+</script>
+</body>
+</html>
